@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Record Management Portal</title>
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-layer-group logo-icon"></i>
+                <h2>EmpPortal</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-target="dashboardView">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-target="directoryView">
+                    <i class="fas fa-users"></i> Directory
+                </a>
+                <a href="#" class="nav-item" data-target="departmentsView">
+                    <i class="fas fa-building"></i> Departments
+                </a>
+                <a href="#" class="nav-item" data-target="attendanceView">
+                    <i class="fas fa-calendar-check"></i> Attendance
+                </a>
+                <a href="#" class="nav-item" data-target="settingsView">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="nav-item logout-btn" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="hamburger-btn" id="hamburgerBtn" title="Toggle menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search employees by name, ID or email...">
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="addEmpBtn">
+                        <i class="fas fa-plus"></i> Add Employee
+                    </button>
+                    <div class="profile-menu">
+                        <img src="https://ui-avatars.com/api/?name=Admin+User&background=0D8ABC&color=fff&size=80" alt="Admin" class="avatar" id="adminAvatar">
+                        <span class="admin-name" id="adminName">Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div id="dashboardView" class="view-section active">
+                <!-- Metrics Cards -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-icon blue">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="metric-info">
+                            <h3>Total Employees</h3>
+                            <p id="totalEmployees">0</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon green">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <div class="metric-info">
+                            <h3>Active Employees</h3>
+                            <p id="activeEmployees">0</p>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-icon purple">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="metric-info">
+                            <h3>Departments</h3>
+                            <p id="totalDepartments">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Table Section -->
+                <div class="table-section">
+                    <div class="table-header">
+                        <h2>Employee Directory</h2>
+                        <div class="table-actions">
+                            <button class="btn btn-secondary" id="exportCsvBtn" title="Export as CSV">
+                                <i class="fas fa-download"></i> Export CSV
+                            </button>
+                            <select id="statusFilter" class="form-select">
+                                <option value="all">All Status</option>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                                <option value="On Leave">On Leave</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table id="employeeTable">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Emp ID</th>
+                                    <th>Role</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeeTableBody">
+                                <!-- Data rows injected here -->
+                            </tbody>
+                        </table>
+                        <div id="emptyState" class="empty-state hidden">
+                            <div class="icon-circle">
+                                <i class="fas fa-folder-open"></i>
+                            </div>
+                            <h3>No employees found</h3>
+                            <p>Get started by adding a new employee to your directory.</p>
+                            <button class="btn btn-primary mt-4" id="emptyStateAddBtn">
+                                <i class="fas fa-plus"></i> Add Employee
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Pagination -->
+                    <div class="pagination-container" id="paginationContainer">
+                        <div class="pagination-info" id="paginationInfo">Showing 0 of 0</div>
+                        <div class="pagination-controls">
+                            <select id="pageSizeSelect" class="form-select page-size-select">
+                                <option value="10">10 / page</option>
+                                <option value="25">25 / page</option>
+                                <option value="50">50 / page</option>
+                            </select>
+                            <div class="pagination-btns" id="paginationBtns">
+                                <!-- Pagination buttons injected here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Directory View -->
+            <div id="directoryView" class="view-section hidden">
+                <div class="view-header">
+                    <h2><i class="fas fa-users" style="color:var(--primary-color);margin-right:0.5rem;"></i> Employee Directory</h2>
+                    <p style="color:var(--text-muted);margin-top:0.25rem;">Browse all employees in a card layout</p>
+                </div>
+                <div class="directory-grid" id="directoryGrid">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+
+            <!-- Departments View -->
+            <div id="departmentsView" class="view-section hidden">
+                <div class="view-header">
+                    <h2><i class="fas fa-building" style="color:var(--purple-color);margin-right:0.5rem;"></i> Departments Overview</h2>
+                    <p style="color:var(--text-muted);margin-top:0.25rem;">Employee distribution across departments</p>
+                </div>
+                <div class="departments-grid" id="departmentsGrid">
+                    <!-- Department cards injected by JS -->
+                </div>
+                <div class="table-section" id="departmentTableSection" style="display:none;">
+                    <div class="table-header">
+                        <h2>Department Employee List</h2>
+                        <span id="deptTableLabel" style="font-size:0.9rem; color:var(--text-muted);"></span>
+                    </div>
+                    <div class="table-container">
+                        <table id="deptEmployeeTable">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Emp ID</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deptEmployeeTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Attendance View -->
+            <div id="attendanceView" class="view-section hidden">
+                <div class="view-header">
+                    <h2><i class="fas fa-calendar-check" style="color:var(--success-color);margin-right:0.5rem;"></i> Attendance Tracker</h2>
+                    <p style="color:var(--text-muted);margin-top:0.25rem;">Track employee check-ins and check-outs</p>
+                </div>
+
+                <!-- Attendance Actions -->
+                <div class="attendance-actions-bar">
+                    <div class="attendance-select-group">
+                        <label for="attendanceEmpSelect">Employee</label>
+                        <select id="attendanceEmpSelect" class="form-select">
+                            <option value="">Select Employee</option>
+                        </select>
+                    </div>
+                    <div class="attendance-select-group">
+                        <label for="attendanceDate">Date</label>
+                        <input type="date" id="attendanceDate" class="form-select">
+                    </div>
+                    <div class="attendance-btn-group">
+                        <button class="btn btn-primary" id="checkInBtn">
+                            <i class="fas fa-sign-in-alt"></i> Check In
+                        </button>
+                        <button class="btn btn-secondary" id="checkOutBtn">
+                            <i class="fas fa-sign-out-alt"></i> Check Out
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Attendance Summary Cards -->
+                <div class="attendance-summary" id="attendanceSummary" style="display:none;">
+                    <div class="att-summary-card">
+                        <div class="att-summary-icon green"><i class="fas fa-check-circle"></i></div>
+                        <div><h4 id="attPresent">0</h4><p>Present</p></div>
+                    </div>
+                    <div class="att-summary-card">
+                        <div class="att-summary-icon red"><i class="fas fa-times-circle"></i></div>
+                        <div><h4 id="attAbsent">0</h4><p>Absent</p></div>
+                    </div>
+                    <div class="att-summary-card">
+                        <div class="att-summary-icon blue"><i class="fas fa-clock"></i></div>
+                        <div><h4 id="attHours">0h</h4><p>Total Hours</p></div>
+                    </div>
+                </div>
+
+                <!-- Attendance Table -->
+                <div class="table-section">
+                    <div class="table-header">
+                        <h2>Attendance Records</h2>
+                    </div>
+                    <div class="table-container">
+                        <table id="attendanceTable">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Date</th>
+                                    <th>Check In</th>
+                                    <th>Check Out</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody">
+                            </tbody>
+                        </table>
+                        <div id="attendanceEmpty" class="empty-state">
+                            <div class="icon-circle"><i class="fas fa-calendar-times"></i></div>
+                            <h3>No attendance records</h3>
+                            <p>Select an employee and record check-ins to see their attendance here.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile View -->
+            <div id="profileView" class="view-section hidden">
+                <div class="profile-back">
+                    <button class="btn btn-secondary" id="profileBackBtn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                </div>
+                <div class="profile-card" id="profileCard">
+                    <!-- Profile content injected by JS -->
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settingsView" class="view-section hidden">
+                <div class="view-header">
+                    <h2><i class="fas fa-cog" style="color:var(--text-muted);margin-right:0.5rem;"></i> Portal Settings</h2>
+                    <p style="color:var(--text-muted);margin-top:0.25rem;">Configure your portal preferences</p>
+                </div>
+                <div class="settings-content">
+                    <div class="settings-card">
+                        <h3><i class="fas fa-palette" style="margin-right:0.5rem;"></i> Appearance</h3>
+                        <div class="setting-item">
+                            <div>
+                                <label for="themeToggle" style="font-weight:500;">Dark Mode</label>
+                                <p style="color:var(--text-muted);font-size:0.8rem;margin-top:0.25rem;">Switch between light and dark themes</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="themeToggle">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-card">
+                        <h3><i class="fas fa-info-circle" style="margin-right:0.5rem;"></i> Company Information</h3>
+                        <div style="display:flex;flex-direction:column;gap:1rem;">
+                            <div class="form-group">
+                                <label>Company Name</label>
+                                <input type="text" value="EmpPortal Inc." placeholder="Company Name">
+                            </div>
+                            <div class="form-group">
+                                <label>Admin Email</label>
+                                <input type="email" value="admin@empportal.com" placeholder="Admin Email">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="settings-card">
+                        <h3><i class="fas fa-database" style="margin-right:0.5rem;"></i> Database Status</h3>
+                        <div class="setting-item">
+                            <div>
+                                <label style="font-weight:500;">MySQL Connection</label>
+                                <p style="color:var(--text-muted);font-size:0.8rem;margin-top:0.25rem;">emp_portal @ localhost</p>
+                            </div>
+                            <span class="status-badge status-active">Connected</span>
+                        </div>
+                    </div>
+                    <div class="settings-card">
+                        <h3><i class="fas fa-shield-alt" style="margin-right:0.5rem;"></i> Backup & Restore</h3>
+                        <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1.25rem;">Download a full backup of your data or restore from a previous backup file.</p>
+                        <div class="backup-actions">
+                            <div class="backup-action-row">
+                                <div>
+                                    <label style="font-weight:500;">Download Backup</label>
+                                    <p style="color:var(--text-muted);font-size:0.8rem;margin-top:0.25rem;">Export all employees and attendance data</p>
+                                </div>
+                                <button class="btn btn-primary" id="downloadBackupBtn">
+                                    <i class="fas fa-download"></i> Download
+                                </button>
+                            </div>
+                            <hr style="border:none;border-top:1px solid var(--border-color);margin:1rem 0;">
+                            <div class="backup-action-row">
+                                <div>
+                                    <label style="font-weight:500;">Restore from Backup</label>
+                                    <p style="color:var(--text-muted);font-size:0.8rem;margin-top:0.25rem;">Upload a JSON backup file to restore data</p>
+                                </div>
+                                <div style="display:flex;gap:0.5rem;align-items:center;">
+                                    <input type="file" id="restoreFileInput" accept=".json" style="display:none;">
+                                    <button class="btn btn-secondary" id="chooseRestoreBtn">
+                                        <i class="fas fa-file-upload"></i> Choose File
+                                    </button>
+                                    <button class="btn btn-danger" id="restoreBtn" disabled>
+                                        <i class="fas fa-upload"></i> Restore
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="restoreFileName" style="font-size:0.8rem;color:var(--text-muted);margin-top:0.5rem;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Add/Edit Employee Modal -->
+    <div id="employeeModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Employee</h2>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+            <form id="employeeForm">
+                <input type="hidden" id="empDbId">
+                <div class="form-scroll-area">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="empName">Full Name *</label>
+                            <input type="text" id="empName" required placeholder="e.g. Jane Doe">
+                        </div>
+                        <div class="form-group">
+                            <label for="empId">Employee ID *</label>
+                            <input type="text" id="empId" required placeholder="e.g. EMP100">
+                        </div>
+                        <div class="form-group">
+                            <label for="empEmail">Email Address *</label>
+                            <input type="email" id="empEmail" required placeholder="e.g. jane@company.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="empPhone">Phone Number</label>
+                            <input type="tel" id="empPhone" placeholder="e.g. +1 234 567 8900">
+                        </div>
+                        <div class="form-group">
+                            <label for="empRole">Role/Designation *</label>
+                            <input type="text" id="empRole" required placeholder="e.g. Software Engineer">
+                        </div>
+                        <div class="form-group">
+                            <label for="empDepartment">Department *</label>
+                            <select id="empDepartment" required>
+                                <option value="">Select Department</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Design">Design</option>
+                                <option value="HR">HR</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Sales">Sales</option>
+                                <option value="Finance">Finance</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="empStatus">Status *</label>
+                            <select id="empStatus" required>
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                                <option value="On Leave">On Leave</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="empJoinDate">Joining Date *</label>
+                            <input type="date" id="empJoinDate" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveBtn">Save Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal hidden">
+        <div class="modal-content delete-modal">
+            <div class="modal-icon warning">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h2>Delete Employee</h2>
+            <p>Are you sure you want to delete <strong id="deleteEmpName">this employee</strong>? This action cannot be undone.</p>
+            <div class="modal-footer justify-center">
+                <button class="btn btn-secondary" id="cancelDeleteBtn">Cancel</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
